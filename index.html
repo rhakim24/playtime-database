@@ -10,7 +10,8 @@
 <style>
   :root{
     --ink:#101010; --paper:#F9F9F9; --line:#C9C9C9; --line-soft:#DEDEDE; --muted:#5C5C5C;
-    --curiosity:#6B3FA0; --instant:#2E7D4F; --challenge:#D9541E; --other:#8A8A8A;
+    --curiosity:#6B3FA0; --instant:#2E7D4F; --challenge:#D9541E;
+    --people:#1F5FA8; --nownever:#A8326E; --reward:#8C6A00; --none:#8A8A8A;
     --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
     --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
@@ -70,11 +71,14 @@
   .pins{list-style:none;margin:0;padding:0}
   .pin{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 0;text-decoration:none;font:400 .875rem/1.2 var(--sans);max-width:175px}
   .pin .label{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-  .dot{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--other))}
+  .dot{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--none))}
   [data-pull="curiosity"]{--c:var(--curiosity)}
   [data-pull="instant"]{--c:var(--instant)}
   [data-pull="challenge"]{--c:var(--challenge)}
-  [data-pull="other"]{--c:var(--other)}
+  [data-pull="people"]{--c:var(--people)}
+  [data-pull="nownever"]{--c:var(--nownever)}
+  [data-pull="reward"]{--c:var(--reward)}
+  [data-pull="none"]{--c:var(--none)}
   /* Filter: fade the dot, keep names readable (4.5:1) */
   .is-faded .dot{opacity:.2}
   .is-faded .label,.is-faded .name{color:var(--muted);font-weight:400}
@@ -83,7 +87,10 @@
   [data-active="curiosity"]{--ac:var(--curiosity)}
   [data-active="instant"]{--ac:var(--instant)}
   [data-active="challenge"]{--ac:var(--challenge)}
-  [data-active="other"]{--ac:var(--other)}
+  [data-active="people"]{--ac:var(--people)}
+  [data-active="nownever"]{--ac:var(--nownever)}
+  [data-active="reward"]{--ac:var(--reward)}
+  [data-active="none"]{--ac:var(--none)}
   #home-view[data-active] .map-scroll{background:color-mix(in srgb,var(--ac) 9%,var(--paper));border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
   #home-view[data-active] .place:not(.edge){background:color-mix(in srgb,var(--ac) 5%,var(--paper))}
   #home-view[data-active] [data-row]:not(.is-faded) .dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--c),0 0 14px 5px color-mix(in srgb,var(--c) 60%,transparent)}
@@ -101,7 +108,6 @@
   .key button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;font:400 .95rem/1.25 var(--sans);color:var(--ink);background:var(--paper);border:1.3px solid var(--line);border-radius:var(--hand);cursor:pointer;text-align:left}
   .key button[aria-pressed="true"]{border-color:var(--ink);border-width:2px;padding:7px 13px}
   .key .count{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-  .key .sub{display:block;font-size:.78rem;color:var(--muted)}
   .key-help{font-size:.875rem;color:var(--muted);margin:10px 0 0}
 
   /* List */
@@ -146,7 +152,8 @@
   .box.pull{border:2.5px solid var(--c)}
   .box h3{font:500 1.1rem/1.25 var(--serif);margin:0;display:flex;align-items:center;gap:8px}
   .box .q{display:block;font:400 .75rem/1.4 var(--mono);color:var(--muted);margin:2px 0 12px}
-  .box .val{font-weight:600;margin:0 0 8px}
+  .box .val{font-weight:600;margin:0 0 4px}
+  .box .answer{font:400 .8rem/1.4 var(--mono);color:var(--muted);margin:0 0 10px}
   .box .why{margin:0;font-size:.95rem}
   @media (max-width:900px){
     .frame{grid-template-columns:1fr}
@@ -165,7 +172,7 @@
 
     /* Nothing smaller than 16px on narrow screens */
     .framework-line,.key h2,.key button,.key .count,.group-count,.home-strip h3,
-    .place-name,.row .where,.box .q,.photo figcaption{font-size:1rem}
+    .place-name,.row .where,.box .q,.box .answer,.photo figcaption{font-size:1rem}
 
     /* Map becomes north-to-south place cards: no sideways scrolling */
     .map-hint{font:400 1rem/1.45 var(--sans);margin-bottom:12px}
@@ -186,7 +193,7 @@
     .home-strip .pins{flex-direction:column;flex-wrap:nowrap;gap:8px}
 
     /* Key */
-    .key .sub,.key-help,.pull-tag{font-size:1rem}
+    .key-help,.pull-tag{font-size:1rem}
 
     /* Lists: 8px between tappable rows, arrow so rows look tappable */
     .rows li{padding-block:4px}
@@ -230,7 +237,7 @@
     <h2 id="about-title" tabindex="-1">About</h2>
     <p>Play in the Gaps is a project from ARTG 3400, Topics in Interaction Design Inquiry: Playful Intervention, at Northeastern University (Fall 2026). Throughout the semester, students in the class documented moments of play they saw or took part in, on campus, at home, and beyond. This site archives all 41 of those observations.</p>
     <p>My definition of play is that it happens in the gaps: ordinary moments or spaces that we shift to a new purpose, under rules we make ourselves, often sparked by curiosity and kept going by choice. I break this into four steps: <strong>Curiosity → The gap → Own rules → Play</strong>. Each entry's page follows those steps, using the observer's own answers: <strong>Curiosity</strong> is what pulled them in, <strong>The gap</strong> is when and where it happened, <strong>Own rules</strong> is how the moment became playful, and <strong>Play</strong> is the feeling it left them with.</p>
-    <p>Each entry is colored by what pulled the player into play: <strong>Curiosity</strong>, <strong>Instant gratification</strong>, <strong>Challenge</strong>, or <strong>Other pulls</strong> (Visibility, Urgency, Community, Earned gratification, or no answer). The key above the map shows these colors, and tapping one highlights only those entries.</p>
+    <p>Each entry is colored by what sparked the curiosity that pulled the player in: <strong>a question</strong>, <strong>a feeling</strong>, <strong>a challenge</strong>, <strong>other people</strong>, <strong>now or never</strong>, or <strong>a reward</strong> (one entry has no answer and is marked not recorded). The key above the map shows these colors, and tapping one highlights only those entries.</p>
     <p>On the map, entries are grouped by where they happened: campus spots are placed on a hand-drawn map of Northeastern, entries from someone's home sit in the Home strip along the bottom, and places off campus sit along the edges with an arrow pointing toward them. Tap any entry to see its photo, its story, and how it moved from curiosity to play.</p>
     <button type="button" class="btn-text" id="about-close">Close About</button>
   </div>
@@ -245,9 +252,9 @@
     </section>
 
     <section class="key wrap" aria-labelledby="key-title">
-      <h2 id="key-title">Key · What pulled them in</h2>
+      <h2 id="key-title">Key · Curiosity, sparked by</h2>
       <ul id="key-list"></ul>
-      <p class="key-help">Tap a color to show only those entries. Tap it again to show all.</p>
+      <p class="key-help" id="place-counts"></p>
       <p class="vh" aria-live="polite" id="filter-status"></p>
     </section>
 
@@ -363,17 +370,24 @@ function parseCSV(text){
 
 /* ---------- Pull categories (colors from the "pulled or pushed the player in" column) ---------- */
 const PULLS = {
-  curiosity: { label: 'Curiosity' },
-  instant:   { label: 'Instant gratification' },
-  challenge: { label: 'Challenge' },
-  other:     { label: 'Other pulls', sub: 'Visibility, Urgency, Community, Earned gratification, or blank' }
+  curiosity: { label: 'a question' },            // observers chose "Curiosity (What if?)"
+  instant:   { label: 'a feeling' },             // observers chose "Instant Gratification (Feels good)"
+  challenge: { label: 'a challenge' },          // observers chose "Challenge (Can I?)"
+  people:    { label: 'other people' },          // "Visibility (Who else?)" and "Community (To be part of something)"
+  nownever:  { label: 'now or never' },          // "Urgency (If not now, when?)"
+  reward:    { label: 'a reward' },              // "Earned gratification"
+  none:      { label: 'not recorded' }           // pull left blank
 };
 function pullKey(p){
   p = (p || '').toLowerCase();
   if (p.startsWith('curiosity')) return 'curiosity';
   if (p.startsWith('instant gratification')) return 'instant';
   if (p.startsWith('challenge')) return 'challenge';
-  return 'other';
+  if (p.startsWith('visibility') || p.startsWith('community')) return 'people';
+  if (p.startsWith('urgency')) return 'nownever';
+  if (p.startsWith('earned gratification')) return 'reward';
+  if (p) console.warn('Unrecognized pull:', p);
+  return 'none';
 }
 
 /* ---------- Places on the hand-drawn map ----------
@@ -465,7 +479,7 @@ const chronological = [...ENTRIES].sort((a, b) => a.date.localeCompare(b.date) |
 /* ---------- Home: map ---------- */
 function pinHTML(e){
   return `<li><a class="pin" href="#/entry/${e.row}" data-pull="${e.pullKey}" data-row="${e.row}">
-    <span class="dot" aria-hidden="true"></span><span class="label">${esc(title(e))}</span><span class="vh">, pull: ${esc(PULLS[e.pullKey].label)}</span></a></li>`;
+    <span class="dot" aria-hidden="true"></span><span class="label">${esc(title(e))}</span><span class="vh">, sparked by ${esc(PULLS[e.pullKey].label)}</span></a></li>`;
 }
 function renderMap(){
   const byPlace = {};
@@ -489,10 +503,13 @@ function renderMap(){
 let activePull = null;
 function renderKey(){
   const counts = {}; ENTRIES.forEach(e => counts[e.pullKey] = (counts[e.pullKey] || 0) + 1);
+  const where = {}; ENTRIES.forEach(e => { const g = groupOf(e.place); where[g] = (where[g] || 0) + 1; });
+  document.getElementById('place-counts').textContent =
+    ['Campus', 'Home', 'Off campus'].map(g => `${g === 'Campus' ? 'On campus' : g}: ${where[g] || 0}`).join(' · ');
   document.getElementById('key-list').innerHTML = Object.entries(PULLS).map(([k, p]) =>
     `<li><button type="button" data-pull="${k}" aria-pressed="false">
       <span class="dot" aria-hidden="true"></span>
-      <span>${esc(p.label)} <span class="count">${counts[k] || 0}</span>${p.sub ? `<span class="sub">${esc(p.sub)}</span>` : ''}</span>
+      <span>${esc(p.label)} <span class="count">${counts[k] || 0}</span></span>
     </button></li>`).join('');
   document.getElementById('key-list').addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -506,20 +523,18 @@ function applyFilter(counts){
   if (activePull) document.getElementById('home-view').dataset.active = activePull;
   else delete document.getElementById('home-view').dataset.active;
   document.getElementById('filter-status').textContent = activePull
-    ? `Highlighting ${counts[activePull]} ${PULLS[activePull].label} entries.` : 'Showing all entries.';
+    ? `Highlighting ${counts[activePull]} entries sparked by ${PULLS[activePull].label}.` : 'Showing all entries.';
 }
 
 /* ---------- Home: list ---------- */
 // Pull name shown as text next to each list entry, so color isn't the only clue
 function pullTag(e){
-  if (e.pullKey !== 'other') return PULLS[e.pullKey].label;
-  const raw = e.pull.replace(/\s*\(.*\)\s*$/, '');
-  return raw ? `Other (${raw})` : 'Other (not recorded)';
+  return PULLS[e.pullKey].label;
 }
 function rowHTML(e){
   return `<li><a class="row" href="#/entry/${e.row}" data-pull="${e.pullKey}" data-row="${e.row}">
     <span class="dot" aria-hidden="true"></span>
-    <span class="name">${esc(title(e))}<span class="pull-tag"><span aria-hidden="true"> · </span><span class="vh">, pull: </span>${esc(pullTag(e))}</span></span>
+    <span class="name">${esc(title(e))}<span class="pull-tag"><span aria-hidden="true"> · </span><span class="vh">, sparked by </span>${esc(pullTag(e))}</span></span>
     <span class="where">${orNot(e.location, 'Place not recorded')}</span></a></li>`;
 }
 function renderList(){
@@ -566,8 +581,9 @@ function renderDetail(e){
         <ol class="frame">
           <li class="box pull" data-pull="${e.pullKey}">
             <h3><span class="dot" aria-hidden="true"></span>Curiosity</h3>
-            <span class="q">What pulled them in</span>
-            <p class="val">${orNot(e.pull)}<span class="vh"> (${esc(p.label)} color)</span></p>
+            <span class="q">Sparked by</span>
+            <p class="val">${esc(p.label.charAt(0).toUpperCase() + p.label.slice(1))}</p>
+            <p class="answer">Observer's answer: ${orNot(e.pull)}</p>
             ${e.pull_why ? `<p class="why">${esc(e.pull_why)}</p>` : ''}
           </li>
           <li class="arrow" aria-hidden="true">→</li>
@@ -596,7 +612,9 @@ function renderDetail(e){
 
       <section class="more" aria-labelledby="more-title">
         <h2 id="more-title">More entries with the same pull</h2>
-        <ul class="rows">${uniqueMore.map(rowHTML).join('')}</ul>
+        ${uniqueMore.length
+          ? `<ul class="rows">${uniqueMore.map(rowHTML).join('')}</ul>`
+          : `<p class="missing">${e.pullKey === 'none' ? 'This is the only entry with no pull recorded.' : `This is the only entry sparked by ${esc(p.label)}.`}</p>`}
       </section>
     </article>
     <a class="back back-bottom" href="#map"><span aria-hidden="true">←&nbsp;</span>Back to the map</a>`;
