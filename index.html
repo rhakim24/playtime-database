@@ -215,7 +215,9 @@
 <section class="about" id="about" aria-labelledby="about-title" hidden>
   <div class="wrap">
     <h2 id="about-title" tabindex="-1">About</h2>
-    <p>[About text placeholder. Add your own here.]</p>
+    <p>Play in the Gaps is a project from ARTG 3400, Topics in Interaction Design Inquiry: Playful Intervention, at Northeastern University (Fall 2026). Throughout the semester, students in the class documented moments of play they saw or took part in, on campus, at home, and beyond. This site archives all 41 of those observations.</p>
+    <p>Each entry is colored by what pulled the player into play: <strong>Curiosity</strong>, <strong>Instant gratification</strong>, <strong>Challenge</strong>, or <strong>Other pulls</strong> (Visibility, Urgency, Community, Earned gratification, or no answer). The key above the map shows these colors, and tapping one highlights only those entries.</p>
+    <p>On the map, entries are grouped by where they happened: campus spots are placed on a hand-drawn map of Northeastern, entries from someone's home sit in the Home strip along the bottom, and places off campus sit along the edges with an arrow pointing toward them. Tap any entry to see its photo, its story, and how it moved from curiosity to play.</p>
     <button type="button" class="btn-text" id="about-close">Close About</button>
   </div>
 </section>
@@ -398,7 +400,8 @@ const PLACES = {
 /* Which place each entry goes in, by its "row" number in the data.
    Assumptions are marked; change them here if any are wrong. */
 const ROW_PLACE = {
-  2:'home', 3:'home', 4:'centennial', 5:'centennial', 6:'home', 7:'chinatown', 8:'home',
+  2:'westvil',     // "dorm": the observer confirmed this was in West Village
+  3:'home', 4:'centennial', 5:'centennial', 6:'home', 7:'chinatown', 8:'home',
   9:'westvil', 10:'needham', 11:'wegmans', 12:'home', 13:'home', 14:'krentzman',
   15:'capstone',   // "MEIE capstone lab": on campus, building not given
   16:'home', 17:'centennial',
