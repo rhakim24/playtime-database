@@ -83,7 +83,7 @@
   .home-strip .pins{display:flex;flex-wrap:wrap;gap:0 26px}
 
   /* Key */
-  .key{padding-block:18px 8px}
+  .key{padding-block:0 18px}
   .key h2{font:500 .8rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
   .key ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
   .key button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;font:400 .95rem/1.25 var(--sans);color:var(--ink);background:var(--paper);border:1.3px solid var(--line);border-radius:var(--hand);cursor:pointer;text-align:left}
@@ -102,6 +102,7 @@
   .rows li{border-bottom:1px solid var(--line-soft)}
   .row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:6px 14px;min-height:52px;padding:10px 2px;text-decoration:none}
   .row .name{font-weight:600}
+  .pull-tag{font-weight:400;font-size:.875rem;color:var(--muted)}
   .row .where{font:400 .82rem/1.35 var(--mono);color:var(--muted);text-align:right;max-width:34ch}
   @media (max-width:600px){
     .row{grid-template-columns:14px 1fr}
@@ -142,6 +143,7 @@
 
   .more{margin-top:48px}
   .more .rows{border-top:1px solid var(--line)}
+  .back-bottom{margin-top:40px}
 
   /* ---------- Phone and narrow screens (the laptop map needs 1000px) ---------- */
   @media (max-width:1060px){
@@ -171,7 +173,7 @@
     .home-strip .pins{flex-direction:column;flex-wrap:nowrap;gap:8px}
 
     /* Key */
-    .key .sub,.key-help{font-size:1rem}
+    .key .sub,.key-help,.pull-tag{font-size:1rem}
 
     /* Lists: 8px between tappable rows, arrow so rows look tappable */
     .rows li{padding-block:4px}
@@ -226,6 +228,13 @@
       <p class="framework-line">Curiosity <span aria-hidden="true">→</span><span class="vh">, then</span> The gap <span aria-hidden="true">→</span><span class="vh">, then</span> Own rules <span aria-hidden="true">→</span><span class="vh">, then</span> Play</p>
     </section>
 
+    <section class="key wrap" aria-labelledby="key-title">
+      <h2 id="key-title">Key · What pulled them in</h2>
+      <ul id="key-list"></ul>
+      <p class="key-help">Tap a color to show only those entries. Tap it again to show all.</p>
+      <p class="vh" aria-live="polite" id="filter-status"></p>
+    </section>
+
     <section class="map-section wrap" id="map" aria-labelledby="map-title">
       <h2 id="map-title" class="vh">Map of where play happened</h2>
       <p class="map-hint">North is at the top: places run from north to south, then Home. Arrows point to places off the map.</p>
@@ -256,13 +265,6 @@
           <ul class="pins" id="home-pins"></ul>
         </div>
       </div>
-    </section>
-
-    <section class="key wrap" aria-labelledby="key-title">
-      <h2 id="key-title">Key · What pulled them in</h2>
-      <ul id="key-list"></ul>
-      <p class="key-help">Tap a color to show only those entries. Tap it again to show all.</p>
-      <p class="vh" aria-live="polite" id="filter-status"></p>
     </section>
 
     <section class="list" id="list" aria-labelledby="list-title">
@@ -490,10 +492,16 @@ function applyFilter(counts){
 }
 
 /* ---------- Home: list ---------- */
+// Pull name shown as text next to each list entry, so color isn't the only clue
+function pullTag(e){
+  if (e.pullKey !== 'other') return PULLS[e.pullKey].label;
+  const raw = e.pull.replace(/\s*\(.*\)\s*$/, '');
+  return raw ? `Other (${raw})` : 'Other (not recorded)';
+}
 function rowHTML(e){
   return `<li><a class="row" href="#/entry/${e.row}" data-pull="${e.pullKey}" data-row="${e.row}">
     <span class="dot" aria-hidden="true"></span>
-    <span class="name">${esc(title(e))}<span class="vh">, pull: ${esc(PULLS[e.pullKey].label)}</span></span>
+    <span class="name">${esc(title(e))}<span class="pull-tag"><span aria-hidden="true"> · </span><span class="vh">, pull: </span>${esc(pullTag(e))}</span></span>
     <span class="where">${orNot(e.location, 'Place not recorded')}</span></a></li>`;
 }
 function renderList(){
@@ -572,7 +580,8 @@ function renderDetail(e){
         <h2 id="more-title">More entries with the same pull</h2>
         <ul class="rows">${uniqueMore.map(rowHTML).join('')}</ul>
       </section>
-    </article>`;
+    </article>
+    <a class="back back-bottom" href="#map"><span aria-hidden="true">←&nbsp;</span>Back to the map</a>`;
 }
 
 /* ---------- Routing (all in this one page, using the URL hash) ---------- */
