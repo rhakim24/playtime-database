@@ -76,8 +76,20 @@
   [data-pull="challenge"]{--c:var(--challenge)}
   [data-pull="other"]{--c:var(--other)}
   /* Filter: fade the dot, keep names readable (4.5:1) */
-  .is-faded .dot{opacity:.25}
+  .is-faded .dot{opacity:.2}
   .is-faded .label,.is-faded .name{color:var(--muted);font-weight:400}
+
+  /* When a key color is selected: tint the map in that color and make its entries glow */
+  [data-active="curiosity"]{--ac:var(--curiosity)}
+  [data-active="instant"]{--ac:var(--instant)}
+  [data-active="challenge"]{--ac:var(--challenge)}
+  [data-active="other"]{--ac:var(--other)}
+  #home-view[data-active] .map-scroll{background:color-mix(in srgb,var(--ac) 9%,var(--paper));border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+  #home-view[data-active] .place:not(.edge){background:color-mix(in srgb,var(--ac) 5%,var(--paper))}
+  #home-view[data-active] [data-row]:not(.is-faded) .dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--c),0 0 14px 5px color-mix(in srgb,var(--c) 60%,transparent)}
+  #home-view[data-active] .pin:not(.is-faded) .label{font-weight:600;text-decoration-color:var(--c);text-decoration-thickness:2px}
+  #home-view[data-active] .row:not(.is-faded){background:color-mix(in srgb,var(--c) 10%,var(--paper))}
+  .key button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 12%,var(--paper));border-color:var(--c)}
   .home-strip{border-top:1.3px dashed var(--line);padding:14px 20px 12px;width:1000px}
   .home-strip h3{font:500 .8rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:var(--muted)}
   .home-strip .pins{display:flex;flex-wrap:wrap;gap:0 26px}
@@ -158,6 +170,7 @@
     /* Map becomes north-to-south place cards: no sideways scrolling */
     .map-hint{font:400 1rem/1.45 var(--sans);margin-bottom:12px}
     .map-scroll{overflow:visible;border:none;border-radius:0;background:none}
+    #home-view[data-active] .map-scroll{border:none;border-radius:4px;box-shadow:0 0 0 10px color-mix(in srgb,var(--ac) 9%,var(--paper)),0 0 0 11px var(--ac)}
     .map{width:auto;height:auto;display:flex;flex-direction:column;gap:12px}
     .map svg{display:none}
     #map-places{display:contents}
@@ -216,6 +229,7 @@
   <div class="wrap">
     <h2 id="about-title" tabindex="-1">About</h2>
     <p>Play in the Gaps is a project from ARTG 3400, Topics in Interaction Design Inquiry: Playful Intervention, at Northeastern University (Fall 2026). Throughout the semester, students in the class documented moments of play they saw or took part in, on campus, at home, and beyond. This site archives all 41 of those observations.</p>
+    <p>My definition of play is that it happens in the gaps: ordinary moments or spaces that we shift to a new purpose, under rules we make ourselves, often sparked by curiosity and kept going by choice. I break this into four steps: <strong>Curiosity → The gap → Own rules → Play</strong>. Each entry's page follows those steps, using the observer's own answers: <strong>Curiosity</strong> is what pulled them in, <strong>The gap</strong> is when and where it happened, <strong>Own rules</strong> is how the moment became playful, and <strong>Play</strong> is the feeling it left them with.</p>
     <p>Each entry is colored by what pulled the player into play: <strong>Curiosity</strong>, <strong>Instant gratification</strong>, <strong>Challenge</strong>, or <strong>Other pulls</strong> (Visibility, Urgency, Community, Earned gratification, or no answer). The key above the map shows these colors, and tapping one highlights only those entries.</p>
     <p>On the map, entries are grouped by where they happened: campus spots are placed on a hand-drawn map of Northeastern, entries from someone's home sit in the Home strip along the bottom, and places off campus sit along the edges with an arrow pointing toward them. Tap any entry to see its photo, its story, and how it moved from curiosity to play.</p>
     <button type="button" class="btn-text" id="about-close">Close About</button>
@@ -247,15 +261,13 @@
               <filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
             </defs>
             <g filter="url(#pencil)">
-              <!-- Huntington Avenue -->
-              <path d="M155 206 C 360 188, 600 166, 860 140"/>
-              <path d="M155 230 C 360 212, 600 190, 860 164"/>
-              <!-- rail line along the south edge of campus -->
-              <path d="M155 652 C 400 640, 650 622, 860 606" stroke-dasharray="7 6"/>
-              <!-- loose campus outline and paths -->
-              <path class="soft" d="M160 246 C 330 232, 600 210, 852 182 L 856 590 C 650 606, 400 624, 164 636 Z"/>
-              <path class="soft" d="M560 214 C 556 330, 552 460, 548 618"/>
-              <path class="soft" d="M300 238 C 420 330, 520 360, 660 392"/>
+              <!-- Huntington Avenue: runs southwest to northeast, main campus on its southeast side -->
+              <path d="M150 390 L 800 -8"/>
+              <path d="M150 414 L 812 8"/>
+              <!-- Orange Line / commuter rail tracks along the southeast edge of campus, through Ruggles -->
+              <path d="M430 712 C 470 680, 490 662, 505 648 S 690 512, 740 474 S 850 344, 884 306" stroke-dasharray="7 6"/>
+              <!-- loose campus outline between Huntington and the tracks -->
+              <path class="soft" d="M170 426 L 690 106 C 760 160, 820 250, 862 318 C 760 450, 620 560, 512 642 C 420 650, 300 652, 176 646 Z"/>
             </g>
             <text x="958" y="34" text-anchor="middle">N</text>
             <path d="M958 66 L958 42 M952 50 L958 42 L964 50"/>
@@ -370,30 +382,31 @@ function pullKey(p){
          unknown (dotted: on campus, exact spot not given), edge (off the map), home (bottom strip). */
 /* On phones the map becomes a column of place cards in this order: north-pointing
    off-campus places, campus from north to south, sideways and south-pointing off-campus places. */
-const PHONE_ORDER = ['mtpemi','wegmans','ev','huntington','ryder','marino','krentzman','curry',
-  'centennial','snell','snellquad','westvil','ruggles','capstone','chinatown','bc','needham','bluehill','nyc'];
+const PHONE_ORDER = ['mtpemi','wegmans','ev','marino','huntington','krentzman','curry',
+  'snellquad','snell','westvil','centennial','ruggles','ryder','capstone','chinatown','bc','needham','bluehill','nyc'];
 
 const PLACES = {
-  ev:         { name: 'East Village',            kind: 'building', x: 600, y: 70 },
-  huntington: { name: 'Huntington Ave',          kind: 'open',     x: 290, y: 104 },
-  marino:     { name: 'Marino',                  kind: 'building', x: 180, y: 244 },
-  krentzman:  { name: 'Krentzman Quad',          kind: 'open',     x: 410, y: 252 },
-  ryder:      { name: 'Ryder Hall',              kind: 'building', x: 712, y: 196 },
-  curry:      { name: 'Curry Student Center',    kind: 'building', x: 580, y: 280 },
-  centennial: { name: 'Centennial Common',       kind: 'open',     x: 320, y: 360 },
-  snell:      { name: 'Snell Library',           kind: 'building', x: 520, y: 404 },
-  snellquad:  { name: 'Snell Library Quad',      kind: 'open',     x: 690, y: 404 },
-  westvil:    { name: 'West Village',            kind: 'building', x: 168, y: 500 },
-  capstone:   { name: 'Capstone lab · spot not recorded', kind: 'unknown', x: 680, y: 500 },
-  ruggles:    { name: 'Ruggles',                 kind: 'open',     x: 440, y: 560 },
+  // Positions follow Northeastern's official campus map, turned so north is up
+  ev:         { name: 'East Village',            kind: 'building', x: 700, y: 92 },
+  huntington: { name: 'Huntington Ave',          kind: 'open',     x: 175, y: 212 },
+  marino:     { name: 'Marino',                  kind: 'building', x: 370, y: 86 },  // north side of Huntington
+  krentzman:  { name: 'Krentzman Quad',          kind: 'open',     x: 530, y: 200 },
+  curry:      { name: 'Curry Student Center',    kind: 'building', x: 660, y: 268 },
+  snellquad:  { name: 'Snell Library Quad',      kind: 'open',     x: 470, y: 300 },
+  snell:      { name: 'Snell Library',           kind: 'building', x: 565, y: 365 },
+  westvil:    { name: 'West Village',            kind: 'building', x: 168, y: 420 },
+  centennial: { name: 'Centennial Common',       kind: 'open',     x: 385, y: 430 },
+  ruggles:    { name: 'Ruggles',                 kind: 'open',     x: 450, y: 580 },
+  ryder:      { name: 'Ryder Hall',              kind: 'building', x: 296, y: 586 },
+  capstone:   { name: 'Capstone lab · spot not recorded', kind: 'unknown', x: 720, y: 540 },
   // Off campus, along the edges, arrow points toward where it is
-  mtpemi:     { name: 'Mt. Pemigewasset, NH', arrow: '↑', after: true,  kind: 'edge', x: 360, y: 8 },
+  mtpemi:     { name: 'Mt. Pemigewasset, NH', arrow: '↑', after: true,  kind: 'edge', x: 200, y: 8 },
   wegmans:    { name: 'Wegmans',              arrow: '↖', after: false, kind: 'edge', x: 10,  y: 96 },
   bc:         { name: 'Boston College',       arrow: '←', after: false, kind: 'edge', x: 10,  y: 262 },
   needham:    { name: 'Needham, MA',          arrow: '←', after: false, kind: 'edge', x: 10,  y: 400 },
   nyc:        { name: 'NYC',                  arrow: '↙', after: false, kind: 'edge', x: 10,  y: 560 },
-  chinatown:  { name: 'Chinatown, Boston',    arrow: '→', after: true,  kind: 'edge', x: 870, y: 280 },
-  bluehill:   { name: 'Great Blue Hill',      arrow: '↓', after: true,  kind: 'edge', x: 680, y: 628 },
+  chinatown:  { name: 'Chinatown, Boston',    arrow: '→', after: true,  kind: 'edge', x: 870, y: 176 },
+  bluehill:   { name: 'Great Blue Hill',      arrow: '↓', after: true,  kind: 'edge', x: 576, y: 646 },
   home:       { name: 'Home', kind: 'home' }
 };
 
@@ -490,6 +503,8 @@ function renderKey(){
 function applyFilter(counts){
   document.querySelectorAll('#key-list button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pull === activePull)));
   document.querySelectorAll('#home-view [data-row]').forEach(el => el.classList.toggle('is-faded', !!activePull && el.dataset.pull !== activePull));
+  if (activePull) document.getElementById('home-view').dataset.active = activePull;
+  else delete document.getElementById('home-view').dataset.active;
   document.getElementById('filter-status').textContent = activePull
     ? `Highlighting ${counts[activePull]} ${PULLS[activePull].label} entries.` : 'Showing all entries.';
 }
